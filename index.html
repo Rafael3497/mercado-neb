@@ -13,13 +13,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    
+
     <title>Mercado NEB | As Melhores Ofertas e Produtos Selecionados</title>
     <meta name="description" content="Descubra as melhores ofertas e produtos em destaque no Mercado NEB. Tecnologia, casa, beleza e muito mais com os melhores preços da internet.">
     <meta name="keywords" content="mercado neb, ofertas, promoções, eletrônicos, compras online, descontos, produtos selecionados">
     <meta name="author" content="Mercado NEB">
     <meta name="robots" content="index, follow">
-    
+
     <link rel="canonical" href="https://mercadoneb.com.br/">
 
     <meta property="og:type" content="website">
@@ -27,10 +27,10 @@
     <meta property="og:title" content="Mercado NEB | As Melhores Ofertas">
     <meta property="og:description" content="Descubra as melhores ofertas e produtos em destaque no Mercado NEB. Tecnologia, casa, beleza e muito mais.">
     <meta property="og:site_name" content="Mercado NEB">
-    <meta property="og:image" content="https://mercadoneb.com.br/img/logo.png"> 
+    <meta property="og:image" content="https://mercadoneb.com.br/img/logo.png">
 
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧺</text></svg>">
-    
+
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,11 +51,14 @@
             <nav>
                 <ul>
                     <li><a href="#" class="nav-inicio"><i class="fas fa-home"></i> Início</a></li>
-                    
+
                     <li>
                         <a href="https://link.amazon/B05jjeimO" target="_blank" class="amazon-nav-btn">
                             <i class="fa-brands fa-amazon"></i> Buscar na Amazon
                         </a>
+                    </li>
+                    <li>
+                        <button type="button" class="neb-converter-open" id="neb-converter-open" aria-haspopup="dialog" aria-controls="neb-converter-modal">Converta o seu link do Mercado livre</button>
                     </li>
                 </ul>
             </nav>
@@ -84,6 +87,7 @@
             </div>
         </div>
     </section>
+
 
     <section class="search-section container">
         <div class="search-box">
@@ -150,6 +154,91 @@
             </a>
         </div>
     </footer>
+
+
+    <!-- ===== Conversor discreto de link do Mercado Livre (Mercado Neb) ===== -->
+    <style>
+        .neb-converter-open{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 20px;border:none;border-radius:999px;background:#0b2a6b;color:#ffd400;font:inherit;font-size:16px;font-weight:800;line-height:1.25;text-align:center;cursor:pointer}
+        .neb-converter-open:hover{background:#081f52}
+        .neb-converter-open:focus-visible{outline:4px solid #ffd400;outline-offset:3px}
+        .neb-converter-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(15,23,42,.72);box-sizing:border-box}
+        .neb-converter-hidden{display:none!important}
+        .neb-converter-card{box-sizing:border-box;position:relative;width:100%;max-width:620px;max-height:92vh;overflow:auto;padding:34px 28px;background:#fff;border:4px solid #0b2a6b;border-radius:22px;color:#0f172a;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+        .neb-converter-close{position:absolute;top:12px;right:12px;width:56px;height:56px;border:none;border-radius:50%;background:#0b2a6b;color:#ffd400;font-size:32px;font-weight:800;line-height:1;cursor:pointer}
+        .neb-converter-close:focus-visible{outline:4px solid #ffd400;outline-offset:3px}
+        .neb-converter-title{margin:8px 48px 14px;font-size:clamp(28px,6vw,38px);line-height:1.2;font-weight:800;color:#0b2a6b}
+        .neb-converter-subtitle{margin:0 0 20px;font-size:20px;line-height:1.45;color:#1e293b}
+        .neb-converter-steps{margin:0 auto 24px;padding:0;list-style:none;text-align:left;max-width:520px}
+        .neb-converter-steps li{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:21px;line-height:1.35;font-weight:600}
+        .neb-converter-step-number{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:#0b2a6b;color:#ffd400;font-size:25px;font-weight:800}
+        .neb-converter-label{display:block;margin-bottom:10px;font-size:21px;font-weight:800;text-align:left}
+        .neb-converter-input{box-sizing:border-box;width:100%;min-height:64px;padding:16px 18px;font-size:20px;color:#0f172a;background:#fff;border:3px solid #334155;border-radius:14px}
+        .neb-converter-input:focus{outline:4px solid #ffd400;outline-offset:2px;border-color:#0b2a6b}
+        .neb-converter-button{box-sizing:border-box;width:100%;min-height:72px;margin-top:18px;padding:18px 24px;border:none;border-radius:16px;background:#15803d;color:#fff;font-size:26px;font-weight:800;cursor:pointer;box-shadow:0 6px 0 #14532d}
+        .neb-converter-button:disabled{background:#64748b;box-shadow:none;cursor:wait}
+        .neb-converter-button:focus-visible,.neb-converter-result-button:focus-visible{outline:4px solid #ffd400;outline-offset:3px}
+        .neb-converter-status{margin-top:20px;font-size:20px;line-height:1.45;font-weight:600;color:#14532d}
+        .neb-converter-status:empty{margin-top:0}
+        .neb-converter-status-error{padding:16px;background:#fef2f2;border:2px solid #b91c1c;border-radius:14px;color:#991b1b}
+        .neb-converter-result{margin-top:24px;padding:24px 18px;background:#f0fdf4;border:3px solid #15803d;border-radius:16px}
+        .neb-converter-result-title{margin:0 0 16px;font-size:27px;font-weight:800;color:#14532d}
+        .neb-converter-result-button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:72px;padding:20px 24px;border-radius:16px;background:#15803d;color:#fff;font-size:25px;font-weight:800;text-decoration:none;box-shadow:0 6px 0 #14532d}
+        .neb-converter-result-link{margin:16px 0 0;font-size:18px;word-break:break-all;color:#1d4ed8}
+        .neb-converter-result-warning{margin:16px 0 0;font-size:19px;line-height:1.45;color:#1e293b}
+        @media(max-width:640px){.neb-converter-card{padding:30px 18px}.neb-converter-subtitle,.neb-converter-steps li,.neb-converter-label,.neb-converter-status{font-size:19px}.neb-converter-button,.neb-converter-result-button{font-size:23px}.neb-converter-open{font-size:15px;padding:12px 16px}}
+    </style>
+    <div class="neb-converter-overlay neb-converter-hidden" id="neb-converter-modal" role="dialog" aria-modal="true" aria-labelledby="neb-converter-title">
+        <div class="neb-converter-card">
+            <button type="button" class="neb-converter-close" id="neb-converter-close" aria-label="Fechar conversor">&times;</button>
+            <h2 class="neb-converter-title" id="neb-converter-title">Converta o seu link do Mercado livre</h2>
+            <p class="neb-converter-subtitle">Cole o link do produto aqui. O link do Mercado Neb aparece nesta mesma tela, sem pagar nada a mais.</p>
+            <ol class="neb-converter-steps">
+                <li><span class="neb-converter-step-number" aria-hidden="true">1</span> Cole o link do produto aqui.</li>
+                <li><span class="neb-converter-step-number" aria-hidden="true">2</span> Toque no botão verde.</li>
+                <li><span class="neb-converter-step-number" aria-hidden="true">3</span> Toque no botão que aparecer aqui na tela.</li>
+            </ol>
+            <label class="neb-converter-label" for="neb-converter-input">Link do produto</label>
+            <input class="neb-converter-input" id="neb-converter-input" type="url" inputmode="url" autocomplete="off" placeholder="Cole aqui o link do produto">
+            <button class="neb-converter-button" id="neb-converter-button" type="button">GERAR MEU LINK</button>
+            <div class="neb-converter-status" id="neb-converter-status" role="status" aria-live="polite"></div>
+            <div class="neb-converter-result neb-converter-hidden" id="neb-converter-result">
+                <p class="neb-converter-result-title">Seu link está pronto!</p>
+                <a class="neb-converter-result-button" id="neb-converter-result-button" href="#" target="_blank" rel="noopener">IR PARA O PRODUTO</a>
+                <p class="neb-converter-result-link" id="neb-converter-result-link"></p>
+                <p class="neb-converter-result-warning">Ao abrir, toque em “Ir para produto” e confira a quantidade e a variação antes de finalizar. Comprando por esse link você auxilia o Mercado Neb, sem pagar nada a mais. Grato!</p>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function () {
+            // Rafael/Muse: quando o servidor do conversor estiver no ar,
+            // preencham aqui o endereço dele. Exemplo: "https://api.mercadoneb.com.br"
+            const NEB_CONVERTER_API = "";
+            const openButton=document.getElementById("neb-converter-open");
+            const modal=document.getElementById("neb-converter-modal");
+            const closeButton=document.getElementById("neb-converter-close");
+            const input=document.getElementById("neb-converter-input");
+            const button=document.getElementById("neb-converter-button");
+            const status=document.getElementById("neb-converter-status");
+            const result=document.getElementById("neb-converter-result");
+            const resultButton=document.getElementById("neb-converter-result-button");
+            const resultLink=document.getElementById("neb-converter-result-link");
+            function openModal(){modal.classList.remove("neb-converter-hidden");document.body.style.overflow="hidden";setTimeout(function(){input.focus();},50);}
+            function closeModal(){modal.classList.add("neb-converter-hidden");document.body.style.overflow="";openButton.focus();}
+            openButton.addEventListener("click",openModal);
+            closeButton.addEventListener("click",closeModal);
+            modal.addEventListener("click",function(event){if(event.target===modal)closeModal();});
+            document.addEventListener("keydown",function(event){if(event.key==="Escape"&&!modal.classList.contains("neb-converter-hidden"))closeModal();});
+            function setStatus(message,isError){status.textContent=message||"";status.classList.toggle("neb-converter-status-error",Boolean(isError));}
+            function normalizeProductUrl(rawValue){let value=(rawValue||"").trim();if(!value)return null;if(!/^https?:\/\//i.test(value))value="https://"+value;let url;try{url=new URL(value);}catch(error){return null;}const host=url.hostname.toLowerCase();const ok=host==="mercadolivre.com.br"||host.endsWith(".mercadolivre.com.br")||host==="meli.la";return ok?url.href:null;}
+            function showResult(meliLaUrl){resultButton.href=meliLaUrl;resultLink.textContent=meliLaUrl;result.classList.remove("neb-converter-hidden");setStatus("Pronto! Toque no botão verde para abrir o produto.",false);resultButton.focus();}
+            function wait(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
+            async function convertWithApi(productUrl){const apiBase=NEB_CONVERTER_API.replace(/\/+$/,"");const r=await fetch(apiBase+"/api/convert",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:productUrl})});if(!r.ok)throw new Error("create failed");let job=await r.json();if(job.status==="done"&&job.meli_la)return job.meli_la;if(job.status==="failed"||!job.id)throw new Error("conversion failed");const deadline=Date.now()+90000;while(Date.now()<deadline){await wait(2000);const sr=await fetch(apiBase+"/api/convert/"+encodeURIComponent(job.id));if(!sr.ok)throw new Error("status failed");job=await sr.json();if(job.status==="done"&&job.meli_la)return job.meli_la;if(job.status==="failed")throw new Error("conversion failed");}throw new Error("timeout");}
+            input.addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();button.click();}});
+            button.addEventListener("click",async function(){result.classList.add("neb-converter-hidden");const productUrl=normalizeProductUrl(input.value);if(!productUrl){setStatus("Esse link não parece ser do Mercado Livre. Confira se você colou o link completo do produto e tente de novo.",true);input.focus();return;}if(!NEB_CONVERTER_API){setStatus("Estamos finalizando o conversor. Tente de novo daqui a pouco, por favor. Grato pela paciência!",false);return;}button.disabled=true;button.textContent="AGUARDE UM POUCO...";setStatus("Estamos preparando seu link. Aguarde um pouco, por favor.",false);try{const meliLaUrl=await convertWithApi(productUrl);if(!/^https:\/\/meli\.la\/[A-Za-z0-9]+$/.test(meliLaUrl))throw new Error("invalid");showResult(meliLaUrl);}catch(error){setStatus("Não conseguimos gerar o link agora. Confira o link colado e toque em GERAR MEU LINK para tentar de novo daqui a pouco.",true);}finally{button.disabled=false;button.textContent="GERAR MEU LINK";}});
+        })();
+    </script>
+    <!-- ===== Fim do conversor discreto ===== -->
 
     <script src="script.js"></script>
 
