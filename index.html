@@ -243,12 +243,47 @@
                 out.hash="";
                 return out.href;
             }
-            async function resolveShortLink(url){
-                const response=await fetch(NEB_RESOLVE_API+"/api/resolve?url="+encodeURIComponent(url.href));
-                const data=await response.json().catch(function(){return null;});
+            function resolvedProductUrl(data){
                 const resolved=data&&data.ok&&data.url?parseProductUrl(data.url):null;
                 if(!resolved||resolved.shortLink)throw new Error("resolve failed");
                 return resolved.url;
+            }
+            function resolveShortLinkJsonp(url){
+                return new Promise(function(resolve,reject){
+                    const callbackName="nebResolve_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10);
+                    const script=document.createElement("script");
+                    let finished=false;
+                    function cleanup(){
+                        clearTimeout(timer);
+                        try{delete window[callbackName];}catch(error){window[callbackName]=undefined;}
+                        if(script.parentNode)script.parentNode.removeChild(script);
+                    }
+                    function done(error,data){
+                        if(finished)return;
+                        finished=true;
+                        cleanup();
+                        if(error)reject(error);
+                        else{
+                            try{resolve(resolvedProductUrl(data));}
+                            catch(parseError){reject(parseError);}
+                        }
+                    }
+                    const timer=setTimeout(function(){done(new Error("resolve timeout"));},10000);
+                    window[callbackName]=function(data){done(null,data);};
+                    script.async=true;
+                    script.onerror=function(){done(new Error("resolve failed"));};
+                    script.src=NEB_RESOLVE_API+"/api/resolve?url="+encodeURIComponent(url.href)+"&callback="+encodeURIComponent(callbackName);
+                    document.head.appendChild(script);
+                });
+            }
+            async function resolveShortLink(url){
+                try{
+                    const response=await fetch(NEB_RESOLVE_API+"/api/resolve?url="+encodeURIComponent(url.href));
+                    const data=await response.json().catch(function(){return null;});
+                    return resolvedProductUrl(data);
+                }catch(error){
+                    return resolveShortLinkJsonp(url);
+                }
             }
             input.addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();button.click();}});
             button.addEventListener("click",async function(){
