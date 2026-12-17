@@ -231,6 +231,7 @@
             modal.addEventListener("click",function(event){if(event.target===modal)closeModal();});
             document.addEventListener("keydown",function(event){if(event.key==="Escape"&&!modal.classList.contains("neb-converter-hidden"))closeModal();});
             function setStatus(message,isError){status.textContent=message||"";status.classList.toggle("neb-converter-status-error",Boolean(isError));}
+            function showResult(link){resultButton.href=link;resultLink.textContent=link;result.classList.remove("neb-converter-hidden");setStatus("",false);}
             function parseProductUrl(rawValue){let value=(rawValue||"").trim();if(!value)return null;if(!/^https?:\/\//i.test(value))value="https://"+value;let url;try{url=new URL(value);}catch(error){return null;}const host=url.hostname.toLowerCase();if(host==="meli.la"&&url.pathname.length>=2)return {shortLink:true,url:url};const ok=host==="mercadolivre.com.br"||host.endsWith(".mercadolivre.com.br");return ok?{url:url}:null;}
             function taggedLink(url){
                 const keep=["pdp_filters","item_id","quantity","variation_id","variation","attributes"];
