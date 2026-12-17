@@ -211,10 +211,10 @@
     </div>
     <script>
         (function () {
-            // Teste em produção: conversor instantâneo só com a tag do perfil Mercado Neb.
-            // Sem servidor/fila: monta o link na hora com matt_word + matt_tool.
-            const NEB_MATT_WORD="mercadoneb";
-            const NEB_MATT_TOOL="23098063";
+            // Conversor Mercado Neb: link completo vira link com a tag do
+            // perfil na hora, nesta tela. Link curto meli.la passa pelo
+            // servidor só para descobrir o endereço completo do produto.
+            const NEB_RESOLVE_API="https://lingering-base-8884.rafael3497.workers.dev";
             const openButton=document.getElementById("neb-converter-open");
             const modal=document.getElementById("neb-converter-modal");
             const closeButton=document.getElementById("neb-converter-close");
@@ -231,25 +231,42 @@
             modal.addEventListener("click",function(event){if(event.target===modal)closeModal();});
             document.addEventListener("keydown",function(event){if(event.key==="Escape"&&!modal.classList.contains("neb-converter-hidden"))closeModal();});
             function setStatus(message,isError){status.textContent=message||"";status.classList.toggle("neb-converter-status-error",Boolean(isError));}
-            function parseProductUrl(rawValue){let value=(rawValue||"").trim();if(!value)return null;if(!/^https?:\/\//i.test(value))value="https://"+value;let url;try{url=new URL(value);}catch(error){return null;}const host=url.hostname.toLowerCase();if(host==="meli.la"||host.endsWith(".meli.la"))return {shortLink:true};const ok=host==="mercadolivre.com.br"||host.endsWith(".mercadolivre.com.br");return ok?{url:url}:null;}
-            function buildTaggedUrl(url){
-                const keep=new Set(["pdp_filters","item_id","quantity","variation_id","variation","attributes"]);
-                const out=new URL(url.origin+url.pathname);
-                url.searchParams.forEach(function(value,key){
-                    if(keep.has(key))out.searchParams.set(key,value);
-                });
-                out.searchParams.set("matt_word",NEB_MATT_WORD);
-                out.searchParams.set("matt_tool",NEB_MATT_TOOL);
+            function parseProductUrl(rawValue){let value=(rawValue||"").trim();if(!value)return null;if(!/^https?:\/\//i.test(value))value="https://"+value;let url;try{url=new URL(value);}catch(error){return null;}const host=url.hostname.toLowerCase();if(host==="meli.la"&&url.pathname.length>=2)return {shortLink:true,url:url};const ok=host==="mercadolivre.com.br"||host.endsWith(".mercadolivre.com.br");return ok?{url:url}:null;}
+            function taggedLink(url){
+                const keep=["pdp_filters","item_id","quantity","variation_id","variation","attributes"];
+                const out=new URL(url.href);
+                const params=new URLSearchParams();
+                keep.forEach(function(key){const v=url.searchParams.get(key);if(v!==null)params.set(key,v);});
+                params.set("matt_word","mercadoneb");
+                params.set("matt_tool","23098063");
+                out.search=params.toString();
+                out.hash="";
                 return out.href;
             }
-            function showResult(taggedUrl){resultButton.href=taggedUrl;resultLink.textContent=taggedUrl;result.classList.remove("neb-converter-hidden");setStatus("Pronto! Toque no botão verde para abrir o produto.",false);resultButton.focus();}
+            async function resolveShortLink(url){
+                const response=await fetch(NEB_RESOLVE_API+"/api/resolve?url="+encodeURIComponent(url.href));
+                const data=await response.json().catch(function(){return null;});
+                const resolved=data&&data.ok&&data.url?parseProductUrl(data.url):null;
+                if(!resolved||resolved.shortLink)throw new Error("resolve failed");
+                return resolved.url;
+            }
             input.addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();button.click();}});
-            button.addEventListener("click",function(){
+            button.addEventListener("click",async function(){
                 result.classList.add("neb-converter-hidden");
                 const parsed=parseProductUrl(input.value);
                 if(!parsed){setStatus("Esse link não parece ser do Mercado Livre. Confira se você colou o link completo do produto e tente de novo.",true);input.focus();return;}
-                if(parsed.shortLink){setStatus("Esse é um link curto (meli.la). Para converter, cole o link completo do produto: abra o produto no Mercado Livre, toque em Compartilhar e copie o link da página do produto.",true);input.focus();return;}
-                showResult(buildTaggedUrl(parsed.url));
+                button.disabled=true;
+                try{
+                    let productUrl=parsed.url;
+                    if(parsed.shortLink){setStatus("Abrindo seu link...",false);productUrl=await resolveShortLink(parsed.url);}
+                    showResult(taggedLink(productUrl));
+                }catch(error){
+                    if(parsed.shortLink)setStatus("Não conseguimos abrir esse link curto. Cole o link completo do produto: abra o produto no Mercado Livre, toque em Compartilhar e copie o link da página do produto.",true);
+                    else setStatus("Não conseguimos gerar seu link agora. Tente de novo daqui a pouco, por favor. Grato pela paciência!",true);
+                    input.focus();
+                }finally{
+                    button.disabled=false;
+                }
             });
         })();
     </script>
