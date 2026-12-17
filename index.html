@@ -237,7 +237,8 @@
                 const keep=["pdp_filters","item_id","quantity","variation_id","variation","attributes"];
                 const out=new URL(url.href);
                 const params=new URLSearchParams();
-                keep.forEach(function(key){const v=url.searchParams.get(key);if(v!==null)params.set(key,v);});
+                keep.forEach(function(key){let v=url.searchParams.get(key);if(v!==null){try{v=decodeURIComponent(v);}catch(e){}params.set(key,v);}});
+                if(!params.has("pdp_filters")){const wid=url.searchParams.get("wid");if(wid&&/^MLB\d+$/.test(wid))params.set("pdp_filters","item_id:"+wid);}
                 params.set("matt_word","mercadoneb");
                 params.set("matt_tool","23098063");
                 out.search=params.toString();
